@@ -1,0 +1,31 @@
+name: fetch
+
+on:
+  workflow_dispatch:
+  # schedule is enabled after the runner reachability test passes
+  # schedule:
+  #   - cron: '*/5 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: fetch stores + resolve short links
+        run: node fetch.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result
+          path: out/result.json
+          retention-days: 3
